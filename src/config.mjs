@@ -119,7 +119,7 @@ function resolveImage(args) {
 }
 
 /**
- * 用自定义服务商画图：地址、密钥、请求头用它自己的，模型名取 ImageModel。
+ * 用自定义服务商画图：地址、密钥、请求头和绘图参数用它自己的，模型名取 ImageModel。
  * @param {Record<string, string>} args 参数
  * @param {string} id 自定义服务商的编号
  * @returns {{ok:true,provider:string,label:string,baseURL:string,key:string,model:string,extra:object,userAgent?:string,headers?:object}|{ok:false,error:string,label:string}} 画图配置
@@ -142,7 +142,7 @@ function resolveCustomImage(args, id) {
 		baseURL,
 		key: profile.key,
 		model,
-		extra: {},
+		extra: profile.imageBody,
 		...(profile.userAgent && { userAgent: profile.userAgent }),
 		...(Object.keys(profile.headers).length > 0 && { headers: profile.headers }),
 	};

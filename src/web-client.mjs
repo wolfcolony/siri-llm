@@ -582,6 +582,17 @@ export function client(boot) {
 		if (item) {
 			rows.push(textRow({ title: "模型", name: "ImageModel", placeholder: item.image.model || "必填", after: linkButton("选择", () => pickModel("image")) }));
 			if (item.id !== chat.id) rows.push(secretRow("密钥", item), clearKeyRow(item, "image"));
+			if (item.custom) {
+				const name = fieldName(item.cid, "ImageBody");
+				rows.push(areaRow({
+					title: "绘图请求参数",
+					hint: "填 JSON 对象，仅用于 OpenAI 兼容的绘图请求。支持的参数以服务商为准。",
+					value: val(name),
+					placeholder: '{"size":"1024x1024","output_format":"jpeg"}',
+					rows: 3,
+					oninput: event => edit(name, event.target.value),
+				}));
+			}
 			rows.push(areaRow({ value: ui.drawText, placeholder: "画什么，不填就画一只小企鹅", rows: 2, oninput: event => (ui.drawText = event.target.value) }));
 			rows.push(actionRow(button({ text: "画一张试试", primary: true, busy: ui.drawBusy, onclick: runDraw })));
 			if (ui.drawBusy) rows.push(wait("正在等待画图，最多 55 秒。"));

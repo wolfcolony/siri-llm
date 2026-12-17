@@ -46,7 +46,7 @@ export function buildImageRequest(image, prompt) {
 	return {
 		url: endpoint(image.baseURL, "/images/generations"),
 		headers: mergeHeaders({ ...headers, ...(image.key && { Authorization: `Bearer ${image.key}` }) }, image.headers),
-		body: JSON.stringify({ model: image.model, prompt, ...image.extra }),
+		body: JSON.stringify({ ...image.extra, model: image.model, prompt }),
 	};
 }
 

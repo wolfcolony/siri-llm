@@ -61,6 +61,20 @@ test("resolveConfig：内置服务商的配置里多了 thirdParty（只有中�
 	assert.equal(resolveConfig({ Provider: "relay", RelayURL: "https://r.test", RelayModel: "m" }).thirdParty, true);
 });
 
+test("自定义服务商的对话和绘图请求体独立，绘图参数不能覆盖选中的模型和提示词", () => {
+	const params = { size: "1024x1024", quality: "max", output_format: "jpeg", output_compression: 70 };
+	const body = JSON.stringify({ ...params, model: "other-model", prompt: "other-prompt" });
+	const cfg = resolveConfig({
+		...draft({ Body: '{"enable_thinking":false}', ImageBody: body }),
+		Provider: `custom:${ID}`,
+		ImageProvider: `custom:${ID}`,
+		ImageModel: "gpt-image-2.6-flare",
+	});
+	assert.deepEqual(cfg.body, { enable_thinking: false });
+	assert.deepEqual(JSON.parse(buildImageRequest(cfg.image, "一把红伞").body), { ...params, model: "gpt-image-2.6-flare", prompt: "一把红伞" });
+	assert.match(check(C("ImageBody"), "[]").error, /要写成 JSON 对象/);
+});
+
 test("resolveImageConfig：自定义服务商也能画图（OpenAI 兼容或 Responses 格式），模型名取 ImageModel，地址、密钥、User-Agent、请求头用它自己的", () => {
 	for (const format of ["openai", "responses"]) {
 		const image = resolveImageConfig({ ImageProvider: `custom:${ID}`, ImageModel: "img-1", ...draft({ Key: "sk-1", Format: format, UserAgent: "UA/1", Headers: "X-A: 1" }) });

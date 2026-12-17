@@ -150,6 +150,11 @@ for (const { arg, label } of Object.values(PROVIDERS)) {
 	RULES[`${arg}Model`] = model(`${label} 的模型名称`);
 }
 
+const bodyRule = raw => {
+	const out = parseBody(raw);
+	return out.ok ? ok(raw.trim()) : fail(out.error);
+};
+
 /**
  * 自定义服务商里每一项设置的规则（名字是 Custom_<编号>_<项>，项见 custom.mjs 的 CUSTOM_FIELDS）。
  * 这些设置没有对应的模块参数，只存在设置面板里。
@@ -179,10 +184,8 @@ const CUSTOM_RULES = {
 		const out = parseHeaders(raw);
 		return out.ok ? ok(raw.replace(/\r\n?/g, "\n").trim()) : fail(out.error);
 	},
-	Body: raw => {
-		const out = parseBody(raw);
-		return out.ok ? ok(raw.trim()) : fail(out.error);
-	},
+	Body: bodyRule,
+	ImageBody: bodyRule,
 	TokensField: raw => {
 		const text = raw.trim();
 		return !text || TOKEN_FIELDS.includes(text) ? ok(text) : fail("回答长度字段只能选 max_tokens 或 max_completion_tokens。");

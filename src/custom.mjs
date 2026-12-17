@@ -19,7 +19,7 @@ export const MAX_CUSTOM = 20;
 const ID = /^[a-z0-9]{3,12}$/;
 
 /** 每份自定义服务商有哪些设置项 */
-export const CUSTOM_FIELDS = ["Name", "Format", "URL", "Key", "Model", "Vision", "UserAgent", "Headers", "Body", "TokensField"];
+export const CUSTOM_FIELDS = ["Name", "Format", "URL", "Key", "Model", "Vision", "UserAgent", "Headers", "Body", "ImageBody", "TokensField"];
 const FIELD_NAME = new RegExp(`^Custom_([a-z0-9]{3,12})_(${CUSTOM_FIELDS.join("|")})$`);
 
 /**
@@ -185,12 +185,13 @@ export const TOKEN_FIELDS = ["max_tokens", "max_completion_tokens"];
  * 读出一份自定义服务商的全部设置，缺的项用默认值；不合规矩的请求头和请求体参数当作没有（保存时已经校验过，这里只是兜底）。
  * @param {Record<string, string>} args 当前生效的参数
  * @param {string} id 编号
- * @returns {{id:string,exists:boolean,name:string,format:string,url:string,key:string,model:string,vision:string,userAgent:string,headers:Record<string,string>,body:Record<string,unknown>,tokensField:string}} 这一份的设置；exists 表示 CustomIds 里有没有它
+ * @returns {{id:string,exists:boolean,name:string,format:string,url:string,key:string,model:string,vision:string,userAgent:string,headers:Record<string,string>,body:Record<string,unknown>,imageBody:Record<string,unknown>,tokensField:string}} 这一份的设置；exists 表示 CustomIds 里有没有它
  */
 export function readCustom(args, id) {
 	const text = field => String(args[customName(id, field)] ?? "").trim();
 	const headers = parseHeaders(args[customName(id, "Headers")]);
 	const body = parseBody(args[customName(id, "Body")]);
+	const imageBody = parseBody(args[customName(id, "ImageBody")]);
 	return {
 		id,
 		exists: parseIds(args.CustomIds).includes(id),
@@ -203,6 +204,7 @@ export function readCustom(args, id) {
 		userAgent: text("UserAgent"),
 		headers: headers.ok ? headers.value : {},
 		body: body.ok ? body.value : {},
+		imageBody: imageBody.ok ? imageBody.value : {},
 		tokensField: TOKEN_FIELDS.includes(text("TokensField")) ? text("TokensField") : "",
 	};
 }

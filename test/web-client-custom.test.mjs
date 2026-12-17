@@ -380,7 +380,10 @@ test("用自定义服务商画图：和对话是同一份时共用密钥；「�
 	assert.equal(panel.input("绘图", "模型").attrs.placeholder, "必填");
 
 	panel.type(panel.input("绘图", "模型"), "img-1");
-	panel.type(panel.area("绘图"), "一只猫");
+	const params = '{"size":"1024x1024","output_format":"jpeg","output_compression":70}';
+	panel.type(panel.areaOf("绘图", "绘图请求参数"), params);
+	const prompt = panel.section("绘图").findAll(element => element.attrs.placeholder?.startsWith("画什么"))[0];
+	panel.type(prompt, "一只猫");
 	panel.button("画一张试试").click();
 	await panel.settle();
 	const result = panel.section("绘图").querySelector(".result");
@@ -389,7 +392,10 @@ test("用自定义服务商画图：和对话是同一份时共用密钥；「�
 	assert.equal(up.requests[0].url, "/v1/images/generations");
 	assert.equal(up.requests[0].headers.authorization, "Bearer sk-draw-1");
 	assert.equal(up.requests[0].headers["x-a"], "1");
-	assert.equal(up.requests[0].body.model, "img-1");
+	assert.deepEqual(up.requests[0].body, { ...JSON.parse(params), model: "img-1", prompt: "一只猫" });
+	panel.button("保存").click();
+	await panel.settle();
+	assert.equal(panel.areaOf("绘图", "绘图请求参数").value, params);
 });
 
 test("选择模型（自定义服务商）：嵌入、语音、画图这类默认藏起来，列表最后一行可以展开，展开后搜索也包括它们", async t => {
